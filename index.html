@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catering Quote — Concept demo</title><style>
+*{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0;font-family:var(--body);background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:inherit}button,input,select,textarea{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 56px}
+.concept{display:inline-block;font-size:13px;border:1px solid currentColor;border-radius:999px;padding:3px 10px;opacity:.85}
+h1{font-family:var(--display);line-height:1.02;margin:14px 0 10px;overflow-wrap:break-word}
+.lede{max-width:62ch;font-size:17px;opacity:.88;margin:0}
+.btn{border:0;border-radius:var(--r);padding:11px 18px;font-weight:700;background:var(--accent);color:var(--on);min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label{font-weight:650;font-size:14px;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);min-height:44px}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin-top:4px}
+.toast{margin-top:16px;padding:14px 16px;border-radius:var(--r);background:var(--ink);color:var(--bg);display:none}
+.toast.show{display:block}
+small{opacity:.75}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+:root{--bg:#fff8f1;--surface:#fff;--ink:#3d1d16;--accent:#a63d2a;--on:#fff;--line:#ecd9c8;--focus:#005fcc;--danger:#b3261e;--r:12px;--display:'Palatino Linotype',Palatino,Georgia,serif;--body:system-ui,sans-serif}
+h1{font-size:clamp(38px,6vw,64px);font-style:italic;font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;margin-top:28px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.menu{grid-template-columns:1fr}}
+.dish{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface)}
+.dish h3{font-family:var(--display);margin:0 0 4px;font-size:21px}
+.qty{display:flex;align-items:center;gap:12px;margin-top:12px}.qty button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--accent);background:#fff;color:var(--accent);font-size:20px}
+.quote{background:var(--ink);color:#fff8f1;border-radius:18px;padding:22px;height:fit-content;position:sticky;top:20px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #5c3a30}
+.big{font-family:var(--display);font-size:40px}
+input[type=range]{accent-color:var(--accent);padding:0;border:0;min-height:32px}
+</style></head><body>
+<div class="wrap"><span class="concept">Concept demo · simulated data</span><h1>Catering Quote</h1>
+<p class="lede">A restaurant catering builder. Set the guest count, add dishes by the tray, and the quote — with service and delivery — builds itself.</p>
+<div class="grid"><div><label for="guests">Guests: <span id="gOut">60</span></label>
+<input type="range" id="guests" min="20" max="300" step="10" value="60">
+<div class="menu" id="menu" style="margin-top:18px"></div></div>
+<aside class="quote"><h2>Your quote</h2><div id="lines"><p><small>Add a dish to start.</small></p></div>
+<div class="line"><span>Service (12%)</span><span id="service">$0</span></div>
+<div class="line"><span>Delivery</span><span id="delivery">$45</span></div>
+<p class="big" id="total">$45</p><p id="per"><small>Per guest figure appears once dishes are added.</small></p>
+<button class="btn" id="book">Request this date</button><div class="toast" id="toast" role="status" style="background:#fff8f1;color:#3d1d16"></div></aside></div></div>
+
+<script>
+const dishes=[{n:'Slow roast chicken',d:'Tray serves 20',p:145,q:0},{n:'Charred seasonal greens',d:'Tray serves 20',p:72,q:0},{n:'Handmade flatbreads',d:'Basket of 24',p:38,q:0},{n:'Baked pasta, tomato sugo',d:'Tray serves 18',p:118,q:0},{n:'Citrus and herb salad',d:'Bowl serves 20',p:64,q:0},{n:'Chocolate olive oil cake',d:'Serves 16',p:86,q:0}];
+let guests=60;
+function render(){const m=document.getElementById('menu');m.innerHTML='';
+dishes.forEach((d,i)=>{const el=document.createElement('div');el.className='dish';
+el.innerHTML='<h3>'+d.n+'</h3><small>'+d.d+' · $'+d.p+'</small>';
+const q=document.createElement('div');q.className='qty';
+const minus=document.createElement('button');minus.textContent='−';minus.setAttribute('aria-label','Remove one '+d.n);minus.onclick=()=>{d.q=Math.max(0,d.q-1);render()};
+const val=document.createElement('strong');val.textContent=d.q;
+const plus=document.createElement('button');plus.textContent='+';plus.setAttribute('aria-label','Add one '+d.n);plus.onclick=()=>{d.q++;render()};
+q.append(minus,val,plus);el.appendChild(q);m.appendChild(el)});
+const sub=dishes.reduce((s,d)=>s+d.p*d.q,0),service=Math.round(sub*.12),delivery=sub?45:0,total=sub+service+delivery;
+document.getElementById('lines').innerHTML=dishes.filter(d=>d.q).map(d=>'<div class="line"><span>'+d.n+' × '+d.q+'</span><span>$'+d.p*d.q+'</span></div>').join('')||'<p><small>Add a dish to start.</small></p>';
+document.getElementById('service').textContent='$'+service;document.getElementById('delivery').textContent='$'+delivery;
+document.getElementById('total').textContent='$'+total;
+document.getElementById('per').innerHTML=sub?('<small>About $'+(total/guests).toFixed(2)+' per guest for '+guests+' guests.</small>'):'<small>Per guest figure appears once dishes are added.</small>';}
+document.getElementById('guests').addEventListener('input',e=>{guests=+e.target.value;document.getElementById('gOut').textContent=guests;render()});
+document.getElementById('book').onclick=()=>{const t=document.getElementById('toast');const sub=dishes.reduce((s,d)=>s+d.p*d.q,0);t.textContent=sub?('Date request sent for '+guests+' guests. The kitchen replies within one working day.'):'Add at least one dish before requesting a date.';t.classList.add('show')};
+render();
+</script></body></html>
